@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="无敌绿宝书" />
+  <title>无敌绿宝书 · 新日语能力考试 N3·N4·N5 词汇</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="单元导航">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-badge">绿</span>
+          <div class="brand-text">
+            <h1>无敌绿宝书</h1>
+            <p>N3 · N4 · N5 日语词汇</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="关闭目录">✕</button>
+      </div>
+
+      <div class="level-tabs" role="tablist" aria-label="级别筛选">
+        <button class="level-tab active" data-level="ALL" role="tab">全部</button>
+        <button class="level-tab" data-level="N5" role="tab">N5</button>
+        <button class="level-tab" data-level="N4" role="tab">N4</button>
+        <button class="level-tab" data-level="N3" role="tab">N3</button>
+      </div>
+
+      <div class="sidebar-stats" id="globalStats">
+        <div class="stat-pill">
+          <span class="stat-label">总词条</span>
+          <strong id="statTotal">-</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">已掌握</span>
+          <strong id="statMastered">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">已收藏</span>
+          <strong id="statStarred">0</strong>
+        </div>
+      </div>
+
+      <nav id="unitNav" class="unit-nav"></nav>
+    </aside>
+
+    <!-- Main workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="打开单元目录">☰</button>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索假名、罗马音、汉字、意思或编号（按 / 聚焦）..."
+              autocomplete="off"
+            />
+            <button id="searchScopeBtn" class="scope-btn" title="切换当前单元或全书搜索">全书</button>
+            <button id="clearSearchBtn" class="clear-btn" hidden aria-label="清空搜索">✕</button>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="studyModeBtn" class="ctrl-btn" title="背词自测：隐藏所有中文释义与注释，点击词条单独展开">
+            <span class="btn-dot"></span>背词模式
+          </button>
+          <button id="toggleRomajiBtn" class="ctrl-btn active" title="显示或隐藏罗马拼音（日语输入法键盘拼写）">
+            ⌨ 罗马音
+          </button>
+          <button id="toggleFuriganaBtn" class="ctrl-btn active" title="显示或隐藏例句中汉字上方的五十音注音">
+            例句注音
+          </button>
+          <button id="toggleAllKanjiBtn" class="ctrl-btn" title="一键隐藏或显示所有单词的日文汉字">
+            隐藏汉字
+          </button>
+          <button id="toggleAllMeaningsBtn" class="ctrl-btn" title="一键隐藏或显示所有单词的中文释义">
+            隐藏释义
+          </button>
+          <button id="toggleAllNotesBtn" class="ctrl-btn" title="一键折叠或展开所有例句、辨析、近反义词与考题">
+            展开全部注释
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" title="切换深色/浅色主题" aria-label="切换主题">◐</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <section class="unit-banner" id="unitBanner">
+          <div class="unit-banner-main">
+            <div class="unit-crumbs" id="unitCrumbs">加载中...</div>
+            <h2 id="unitTitle">正在载入词库...</h2>
+            <p class="unit-subtitle" id="unitSubtitle"></p>
+          </div>
+
+          <div class="unit-banner-right">
+            <div class="filter-pills" id="filterPills">
+              <button class="filter-pill active" data-filter="all">全部</button>
+              <button class="filter-pill" data-filter="unmastered">未掌握</button>
+              <button class="filter-pill" data-filter="starred">★ 收藏</button>
+              <button class="filter-pill" data-filter="has_exam">含考题</button>
+              <button class="filter-pill" data-filter="has_analysis">含辨析</button>
+            </div>
+            <div class="unit-nav-arrows" id="unitArrows">
+              <button id="prevUnitBtn" class="nav-arrow-btn">← 上一单元</button>
+              <button id="nextUnitBtn" class="nav-arrow-btn">下一单元 →</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="hint-bar">
+          <span>💡 提示：点击词条中的<strong>汉字</strong>、<strong>释义</strong>或<strong>「注释」</strong>均可隐藏/展开；点击例句中的<strong>任意日文汉字</strong>可查看五十音读音、罗马音与释义。</span>
+          <span id="resultCount" class="result-count"></span>
+        </div>
+
+        <section id="wordList" class="word-list" aria-live="polite">
+          <div class="loading-state">正在加载无敌绿宝书词库...</div>
+        </section>
+
+        <div id="loadMoreWrap" class="load-more-wrap" hidden>
+          <button id="loadMoreBtn" class="load-more-btn">加载更多结果</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Kanji Lookup Popover -->
+  <div id="kanjiPopover" class="kanji-popover" hidden role="dialog" aria-label="例句汉字查询"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
