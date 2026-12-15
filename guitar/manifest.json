@@ -1,0 +1,8 @@
+{
+  "name": "吉他调音器 · Guitar Tuner",
+  "short_name": "吉他调音器",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#121619",
+  "theme_color": "#121619"
+}

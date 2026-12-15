@@ -1,0 +1,228 @@
+:root {
+  --bg: #111518;
+  --surface: #1a2026;
+  --surface-hover: #222a32;
+  --border: #2b3640;
+  --text: #f1f5f9;
+  --text-sec: #94a3b8;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --green: #22c55e;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at 50% 0%, #1d252d 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif;
+}
+
+.catalog-shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.cat-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cat-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+}
+
+.cat-brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cat-brand p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-sec);
+}
+
+.cat-nav-btn {
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.cat-nav-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.cat-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px 14px;
+  margin-bottom: 18px;
+}
+
+.cat-search-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 0;
+  outline: none;
+}
+
+.cat-count {
+  font-size: 12.5px;
+  color: var(--text-sec);
+  white-space: nowrap;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.score-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.score-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.score-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.score-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.score-artist {
+  font-size: 13px;
+  color: var(--text-sec);
+  margin-top: 2px;
+}
+
+.score-diff {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fcd34d;
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.score-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-sec);
+  line-height: 1.55;
+}
+
+.score-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.score-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.score-tag {
+  font-size: 11px;
+  background: #232c35;
+  color: #cbd5e1;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.score-enter {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cat-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-sec);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+}
+
+.cat-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-sec);
+}
+
+.cat-footer code {
+  background: var(--surface);
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #fcd34d;
+}

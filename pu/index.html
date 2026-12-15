@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14181c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="吉他谱库" />
+  <title>吉他谱库 · 电子六线谱与跟练</title>
+  <link rel="stylesheet" href="./catalog.css" />
+</head>
+<body>
+  <div class="catalog-shell">
+    <header class="cat-header">
+      <div class="cat-brand">
+        <span class="cat-logo">🎼</span>
+        <div>
+          <h1>吉他谱库</h1>
+          <p>电子化六线谱 · 支持只读看谱与动态跟练</p>
+        </div>
+      </div>
+      <div class="cat-nav">
+        <a href="../guitar/" class="cat-nav-btn">🎸 调音器</a>
+      </div>
+    </header>
+
+    <div class="cat-search-bar">
+      <input id="catSearch" type="search" placeholder="搜索歌名、歌手、调式或标签..." autocomplete="off" />
+      <span id="catCount" class="cat-count"></span>
+    </div>
+
+    <main id="scoreGrid" class="score-grid"></main>
+
+    <footer class="cat-footer">
+      每首曲谱位于独立子路径 <code>/pu/&lt;曲目名&gt;/</code>，点击卡片进入电子谱与实时跟练页面。
+    </footer>
+  </div>
+
+  <script src="./scores.js"></script>
+  <script>
+    (() => {
+      const scores = window.PU_SCORES || [];
+      const grid = document.getElementById('scoreGrid');
+      const searchInput = document.getElementById('catSearch');
+      const countEl = document.getElementById('catCount');
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function render(query) {
+        const q = (query || '').trim().toLowerCase();
+        const list = scores.filter((s) => {
+          if (!q) return true;
+          const hay = [s.title, s.artist, s.key, s.difficulty, ...(s.tags || []), s.summary].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+        countEl.textContent = `共 ${list.length} 首`;
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="cat-empty">没有找到匹配的吉他谱</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map((s) => `
+          <a class="score-card" href="./${esc(s.slug)}/">
+            <div class="score-card-top">
+              <div>
+                <h2 class="score-title">${esc(s.title)}</h2>
+                <div class="score-artist">${esc(s.artist)}</div>
+              </div>
+              <span class="score-diff">${esc(s.difficulty)}</span>
+            </div>
+            <p class="score-summary">${esc(s.summary)}</p>
+            <div class="score-meta">
+              <span>🎵 ${esc(s.key)}</span>
+              <span>⏱ ♩=${esc(s.bpm)}</span>
+              <span>📏 ${esc(s.timeSig)} · ${esc(s.measures)}小节</span>
+            </div>
+            <div class="score-tags">
+              ${(s.tags || []).map((t) => `<span class="score-tag">${esc(t)}</span>`).join('')}
+              <span class="score-enter">打开谱子 →</span>
+            </div>
+          </a>
+        `).join('');
+      }
+
+      searchInput.addEventListener('input', () => render(searchInput.value));
+      render('');
+    })();
+  </script>
+</body>
+</html>

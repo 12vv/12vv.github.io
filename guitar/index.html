@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="吉他调音器" />
+  <title>吉他调音器 · Guitar Tuner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="tuner-app">
+    <header class="top-nav">
+      <div class="brand">
+        <span class="brand-icon">🎸</span>
+        <span class="brand-name">吉他调音器</span>
+      </div>
+      <div class="nav-right">
+        <select id="presetSelect" class="preset-select" aria-label="调弦模式">
+          <option value="standard">标准调弦 (EADGBE)</option>
+          <option value="dropd">Drop D (DADGBE)</option>
+          <option value="halfdown">降半音 (Eb Ab Db Gb Bb Eb)</option>
+          <option value="openg">Open G (DGDGBD)</option>
+          <option value="dadgad">DADGAD</option>
+        </select>
+        <a href="../pu/" class="nav-link-btn">🎼 谱库</a>
+      </div>
+    </header>
+
+    <main class="tuner-stage">
+      <!-- Mode Switch + Mic Toggle -->
+      <div class="mode-bar">
+        <div class="auto-switch" role="group" aria-label="识别模式">
+          <button id="autoModeBtn" class="mode-pill active">自动识别</button>
+          <button id="manualModeBtn" class="mode-pill">手动选弦</button>
+        </div>
+        <button id="micToggleBtn" class="mic-btn">
+          <span class="mic-dot"></span>
+          <span id="micBtnText">开始调音</span>
+        </button>
+      </div>
+
+      <!-- Pitch Gauge & Readout -->
+      <section class="meter-card" id="meterCard">
+        <div class="target-row">
+          <div class="note-big" id="noteDisplay">--</div>
+          <div class="note-meta">
+            <div class="freq-readout" id="freqDisplay">点击「开始调音」或点琴钮试音</div>
+            <div class="status-badge" id="statusBadge">等待拨弦</div>
+          </div>
+        </div>
+
+        <!-- Precision Cents Scale -->
+        <div class="cents-gauge">
+          <div class="gauge-labels">
+            <span>-50 偏低</span>
+            <span class="center-mark">0 音准</span>
+            <span>+50 偏高</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-ticks">
+              <i></i><i></i><i></i><i></i><i></i>
+              <i class="major"></i>
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="gauge-sweetspot"></div>
+            <div class="gauge-needle" id="gaugeNeedle"></div>
+          </div>
+          <div class="cents-value" id="centsDisplay">0 ¢</div>
+        </div>
+
+        <div class="tune-tip" id="tuneTip">拨动任意琴弦，系统会自动识别并指示松紧方向</div>
+      </section>
+
+      <!-- Visual 3+3 Acoustic Guitar Headstock -->
+      <section class="headstock-stage" aria-label="吉他琴头与琴钮">
+        <div class="peg-col peg-left">
+          <button class="peg-btn" data-string="4" id="peg-4">
+            <span class="peg-note">D</span>
+            <span class="peg-sub">4弦</span>
+          </button>
+          <button class="peg-btn" data-string="5" id="peg-5">
+            <span class="peg-note">A</span>
+            <span class="peg-sub">5弦</span>
+          </button>
+          <button class="peg-btn" data-string="6" id="peg-6">
+            <span class="peg-note">E</span>
+            <span class="peg-sub">6弦</span>
+          </button>
+        </div>
+
+        <div class="headstock-art">
+          <svg viewBox="0 0 200 285" class="headstock-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4e3424" />
+                <stop offset="50%" stop-color="#352116" />
+                <stop offset="100%" stop-color="#22140d" />
+              </linearGradient>
+              <linearGradient id="nutGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3ead8" />
+                <stop offset="100%" stop-color="#d5c6a8" />
+              </linearGradient>
+            </defs>
+            <!-- Headstock wooden silhouette -->
+            <path d="M44,18 Q100,6 156,18 L166,184 Q152,202 146,216 L146,285 L54,285 L54,216 Q48,202 34,184 Z"
+                  fill="url(#woodGrad)" stroke="#6d4b36" stroke-width="2" />
+            <!-- Subtle center inlay -->
+            <text x="100" y="38" text-anchor="middle" fill="#c9a56b" font-size="11" font-weight="700" letter-spacing="3" opacity="0.75">12VV</text>
+            <!-- Nut -->
+            <rect x="52" y="218" width="96" height="9" rx="2" fill="url(#nutGrad)" />
+            <!-- Fretboard start -->
+            <rect x="54" y="227" width="92" height="58" fill="#1e1511" />
+            <line x1="54" y1="264" x2="146" y2="264" stroke="#8a7e72" stroke-width="2" />
+
+            <!-- Tuning Posts -->
+            <circle cx="62" cy="70" r="8" class="post-circle" data-post="4" />
+            <circle cx="60" cy="122" r="8" class="post-circle" data-post="5" />
+            <circle cx="58" cy="174" r="8" class="post-circle" data-post="6" />
+            <circle cx="138" cy="70" r="8" class="post-circle" data-post="3" />
+            <circle cx="140" cy="122" r="8" class="post-circle" data-post="2" />
+            <circle cx="142" cy="174" r="8" class="post-circle" data-post="1" />
+
+            <!-- 6 Strings -->
+            <polyline points="58,174 63,222 63,285" class="g-string s6" data-line="6" />
+            <polyline points="60,122 77,222 77,285" class="g-string s5" data-line="5" />
+            <polyline points="62,70 92,222 92,285" class="g-string s4" data-line="4" />
+            <polyline points="138,70 108,222 108,285" class="g-string s3" data-line="3" />
+            <polyline points="140,122 123,222 123,285" class="g-string s2" data-line="2" />
+            <polyline points="142,174 137,222 137,285" class="g-string s1" data-line="1" />
+          </svg>
+        </div>
+
+        <div class="peg-col peg-right">
+          <button class="peg-btn" data-string="3" id="peg-3">
+            <span class="peg-note">G</span>
+            <span class="peg-sub">3弦</span>
+          </button>
+          <button class="peg-btn" data-string="2" id="peg-2">
+            <span class="peg-note">B</span>
+            <span class="peg-sub">2弦</span>
+          </button>
+          <button class="peg-btn" data-string="1" id="peg-1">
+            <span class="peg-note">E</span>
+            <span class="peg-sub">1弦</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="footer-note">点击任意琴钮可听标准音并锁定该弦 · 绿色指示灯亮起即表示音准到位</p>
+    </main>
+  </div>
+
+  <script src="./tuner.js" defer></script>
+</body>
+</html>
