@@ -10,105 +10,12 @@
     return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  // ===== Realistic Acoustic Guitar Web Audio Synth =====
-  class GuitarSynth {
-    constructor() {
-      this.ctx = null;
-      this.noiseBuf = null;
+  // ===== Use Shared Studio-Grade Acoustic Guitar Synth =====
+  function createSynth() {
+    if (window.AcousticGuitarSynth) {
+      return new window.AcousticGuitarSynth();
     }
-
-    ensure() {
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AC();
-      }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume();
-      }
-      return this.ctx;
-    }
-
-    pluck(freq, time, velocity = 0.55, harmonic = false) {
-      const ctx = this.ensure();
-      const t0 = Math.max(ctx.currentTime, time);
-
-      if (harmonic) {
-        // Bell-like 12th fret natural harmonic
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t0);
-        gain.gain.setValueAtTime(0.001, t0);
-        gain.gain.linearRampToValueAtTime(velocity * 0.45, t0 + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 2.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t0);
-        osc.stop(t0 + 2.3);
-        return;
-      }
-
-      // Karplus-Strong plucked acoustic string buffer
-      const dur = 1.65;
-      const sr = ctx.sampleRate;
-      const len = Math.floor(sr * dur);
-      const buf = ctx.createBuffer(1, len, sr);
-      const data = buf.getChannelData(0);
-
-      const period = Math.max(2, Math.round(sr / freq));
-      const ring = new Float32Array(period);
-      for (let i = 0; i < period; i++) {
-        ring[i] = (Math.random() * 2 - 1) * velocity;
-      }
-      // Low-pass smooth initial burst for warm nylon/steel acoustic body
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < period; i++) {
-          ring[i] = (ring[i] + ring[(i + 1) % period]) * 0.5;
-        }
-      }
-
-      let idx = 0;
-      const damp = freq < 160 ? 0.9965 : 0.9945;
-      for (let i = 0; i < len; i++) {
-        const nxt = (idx + 1) % period;
-        const val = (ring[idx] + ring[nxt]) * 0.5 * damp;
-        ring[idx] = val;
-        data[i] = val;
-        idx = nxt;
-      }
-
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2800, t0);
-      filter.frequency.exponentialRampToValueAtTime(900, t0 + 1.4);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.65, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(t0);
-    }
-
-    click(time, accent = false) {
-      const ctx = this.ensure();
-      const t0 = Math.max(ctx.currentTime, time);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(accent ? 1280 : 880, t0);
-      gain.gain.setValueAtTime(accent ? 0.18 : 0.1, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.05);
-    }
+    throw new Error('AcousticGuitarSynth not loaded');
   }
 
   // ===== Render Mini Chord Diagram SVG =====
@@ -164,8 +71,9 @@
 
   // ===== Main Electronic TAB App Controller =====
   window.initGuitarTabApp = function initGuitarTabApp(score) {
-    const synth = new GuitarSynth();
+    const synth = createSynth();
     const beatsPerBar = score.beatsPerBar || 4;
+    const lastFreqByString = {};
 
     const state = {
       mode: 'practice', // 'read' | 'practice'
@@ -317,18 +225,25 @@
         .join('');
     }
 
-    function playChordStrum(chordName, dir = 'down', time = null, spread = 0.018) {
+    function playChordStrum(chordName, dir = 'down', time = null, spread = 0.016) {
       const def = score.chords[chordName];
       if (!def) return;
       const ctx = synth.ensure();
       const baseT = time != null ? time : ctx.currentTime;
-      const order = dir === 'up' ? [1, 2, 3, 4, 5, 6] : [6, 5, 4, 3, 2, 1];
+      const frets = def.strumFrets || def.frets;
+      // Up-strum naturally emphasizes treble strings (1..4); down-strum sweeps bass -> treble (6..1)
+      const order = dir === 'up' ? [1, 2, 3, 4] : [6, 5, 4, 3, 2, 1];
       let step = 0;
       for (const s of order) {
-        const fret = def.frets[6 - s];
+        const fret = frets[6 - s];
         if (fret >= 0) {
           const freq = midiToFreq(OPEN_MIDI[s] + fret);
-          synth.pluck(freq, baseT + step * spread, dir === 'up' ? 0.36 : 0.46);
+          const vel = dir === 'up' ? 0.34 : (s >= 5 ? 0.48 : 0.40);
+          synth.pluck(freq, baseT + step * spread, {
+            velocity: vel,
+            duration: 2.2,
+            brightness: dir === 'up' ? 0.55 : 0.48,
+          });
           step++;
         }
       }
@@ -615,7 +530,7 @@
       if (!state.guitarSound || ev.rest) return;
       const chordName = getChordAt(barIdx, ev.b);
       if (ev.strum) {
-        if (ev.strum === 'arp') playChordStrum(chordName, 'down', when, 0.045);
+        if (ev.strum === 'arp') playChordStrum(chordName, 'down', when, 0.048);
         else playChordStrum(chordName, ev.strum, when, 0.015);
         return;
       }
@@ -629,8 +544,18 @@
             actualFret = Number(fret) || 0;
           }
           const isHarm = tech === 'Harm';
+          const isSlide = tech === 'S';
+          const isLegato = tech === 'H' || tech === 'P';
           const freq = midiToFreq(OPEN_MIDI[s] + actualFret);
-          synth.pluck(freq, when, s >= 5 ? 0.62 : 0.5, isHarm);
+          const slideFrom = isSlide ? lastFreqByString[s] : null;
+          synth.pluck(freq, when, {
+            velocity: isLegato ? 0.46 : (s >= 5 ? 0.66 : 0.56),
+            duration: s >= 5 ? 2.6 : 2.1,
+            harmonic: isHarm,
+            slideFromFreq: slideFrom,
+            brightness: isLegato ? 0.3 : 0.48,
+          });
+          lastFreqByString[s] = freq;
         }
       }
     }

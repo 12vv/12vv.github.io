@@ -112,11 +112,11 @@
     capo: '标准调弦 · 无变调夹',
     chords: {
       // frets 数组顺序: [6弦, 5弦, 4弦, 3弦, 2弦, 1弦]，-1 表示不弹(×)，0 表示空弦(○)
-      'Gadd9':  { frets: [3, 0, 0, 2, 3, 3], baseFret: 1 },
+      'Gadd9':  { frets: [3, 0, 0, 2, 0, 3], strumFrets: [3, 2, 0, 2, 0, 3], baseFret: 1 },
       'D6/#F':  { frets: [2, -1, 0, 2, 0, -1], baseFret: 1 },
       'Em':     { frets: [0, 2, 2, 0, 0, 0], baseFret: 1 },
       'Cadd9':  { frets: [-1, 3, 2, 0, 3, 3], baseFret: 1 },
-      'Dadd9':  { frets: [-1, 5, 4, 0, 5, 5], baseFret: 3 },
+      'Dadd9':  { frets: [-1, 5, 4, 0, 5, 5], strumFrets: [-1, 5, 4, 2, 5, 5], baseFret: 3 },
       'Cmaj7':  { frets: [-1, 3, 2, 0, 0, 0], baseFret: 1 },
       'D':      { frets: [-1, -1, 0, 2, 3, 2], baseFret: 1 },
     },

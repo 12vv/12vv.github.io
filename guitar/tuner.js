@@ -1,47 +1,49 @@
 (() => {
-  // Guitar tuning presets (string 6 -> string 1)
+  // Exact A4 = 440 Hz equal-temperament guitar tuning presets (string 6 -> string 1)
   const PRESETS = {
     standard: [
-      { str: 6, note: 'E2', label: 'E', freq: 82.41 },
+      { str: 6, note: 'E2', label: 'E', freq: 82.4069 },
       { str: 5, note: 'A2', label: 'A', freq: 110.0 },
-      { str: 4, note: 'D3', label: 'D', freq: 146.83 },
-      { str: 3, note: 'G3', label: 'G', freq: 196.0 },
-      { str: 2, note: 'B3', label: 'B', freq: 246.94 },
-      { str: 1, note: 'E4', label: 'E', freq: 329.63 },
+      { str: 4, note: 'D3', label: 'D', freq: 146.8324 },
+      { str: 3, note: 'G3', label: 'G', freq: 195.9977 },
+      { str: 2, note: 'B3', label: 'B', freq: 246.9417 },
+      { str: 1, note: 'E4', label: 'E', freq: 329.6276 },
     ],
     dropd: [
-      { str: 6, note: 'D2', label: 'D', freq: 73.42 },
+      { str: 6, note: 'D2', label: 'D', freq: 73.4162 },
       { str: 5, note: 'A2', label: 'A', freq: 110.0 },
-      { str: 4, note: 'D3', label: 'D', freq: 146.83 },
-      { str: 3, note: 'G3', label: 'G', freq: 196.0 },
-      { str: 2, note: 'B3', label: 'B', freq: 246.94 },
-      { str: 1, note: 'E4', label: 'E', freq: 329.63 },
+      { str: 4, note: 'D3', label: 'D', freq: 146.8324 },
+      { str: 3, note: 'G3', label: 'G', freq: 195.9977 },
+      { str: 2, note: 'B3', label: 'B', freq: 246.9417 },
+      { str: 1, note: 'E4', label: 'E', freq: 329.6276 },
     ],
     halfdown: [
-      { str: 6, note: 'Eb2', label: 'Eb', freq: 77.78 },
-      { str: 5, note: 'Ab2', label: 'Ab', freq: 103.83 },
-      { str: 4, note: 'Db3', label: 'Db', freq: 138.59 },
-      { str: 3, note: 'Gb3', label: 'Gb', freq: 185.0 },
-      { str: 2, note: 'Bb3', label: 'Bb', freq: 233.08 },
-      { str: 1, note: 'Eb4', label: 'Eb', freq: 311.13 },
+      { str: 6, note: 'Eb2', label: 'Eb', freq: 77.7817 },
+      { str: 5, note: 'Ab2', label: 'Ab', freq: 103.8262 },
+      { str: 4, note: 'Db3', label: 'Db', freq: 138.5913 },
+      { str: 3, note: 'Gb3', label: 'Gb', freq: 184.9972 },
+      { str: 2, note: 'Bb3', label: 'Bb', freq: 233.0819 },
+      { str: 1, note: 'Eb4', label: 'Eb', freq: 311.127 },
     ],
     openg: [
-      { str: 6, note: 'D2', label: 'D', freq: 73.42 },
-      { str: 5, note: 'G2', label: 'G', freq: 98.0 },
-      { str: 4, note: 'D3', label: 'D', freq: 146.83 },
-      { str: 3, note: 'G3', label: 'G', freq: 196.0 },
-      { str: 2, note: 'B3', label: 'B', freq: 246.94 },
-      { str: 1, note: 'D4', label: 'D', freq: 293.66 },
+      { str: 6, note: 'D2', label: 'D', freq: 73.4162 },
+      { str: 5, note: 'G2', label: 'G', freq: 97.9989 },
+      { str: 4, note: 'D3', label: 'D', freq: 146.8324 },
+      { str: 3, note: 'G3', label: 'G', freq: 195.9977 },
+      { str: 2, note: 'B3', label: 'B', freq: 246.9417 },
+      { str: 1, note: 'D4', label: 'D', freq: 293.6648 },
     ],
     dadgad: [
-      { str: 6, note: 'D2', label: 'D', freq: 73.42 },
+      { str: 6, note: 'D2', label: 'D', freq: 73.4162 },
       { str: 5, note: 'A2', label: 'A', freq: 110.0 },
-      { str: 4, note: 'D3', label: 'D', freq: 146.83 },
-      { str: 3, note: 'G3', label: 'G', freq: 196.0 },
+      { str: 4, note: 'D3', label: 'D', freq: 146.8324 },
+      { str: 3, note: 'G3', label: 'G', freq: 195.9977 },
       { str: 2, note: 'A3', label: 'A', freq: 220.0 },
-      { str: 1, note: 'D4', label: 'D', freq: 293.66 },
+      { str: 1, note: 'D4', label: 'D', freq: 293.6648 },
     ],
   };
+
+  const synth = new window.AcousticGuitarSynth();
 
   let currentPresetKey = 'standard';
   let autoMode = true;
@@ -49,12 +51,12 @@
   let activeString = null;
   const tunedStrings = new Set();
 
-  let audioCtx = null;
   let analyser = null;
   let micStream = null;
   let rafId = null;
   let isListening = false;
   let smoothedCents = 0;
+  let freqHistory = [];
   let inTuneFrames = 0;
   let chimePlayedFor = null;
 
@@ -80,79 +82,17 @@
     return getStrings().find((s) => s.str === strNum);
   }
 
-  function ensureAudioCtx() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  // Synthesize warm plucked acoustic guitar reference tone (Karplus-Strong)
-  function playGuitarTone(freq) {
-    const ctx = ensureAudioCtx();
-    const duration = 2.0;
-    const sampleRate = ctx.sampleRate;
-    const length = Math.floor(sampleRate * duration);
-    const buffer = ctx.createBuffer(1, length, sampleRate);
-    const out = buffer.getChannelData(0);
-
-    const period = Math.max(2, Math.round(sampleRate / freq));
-    const ring = new Float32Array(period);
-    for (let i = 0; i < period; i++) {
-      ring[i] = (Math.random() * 2 - 1) * 0.8;
-    }
-
-    let idx = 0;
-    const decay = 0.996;
-    for (let i = 0; i < length; i++) {
-      const nextIdx = (idx + 1) % period;
-      const val = (ring[idx] + ring[nextIdx]) * 0.5 * decay;
-      ring[idx] = val;
-      out[i] = val;
-      idx = nextIdx;
-    }
-
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.65, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
-  }
-
-  // Soft confirmation chime when string reaches accurate pitch
-  function playChime() {
-    const ctx = ensureAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1318.5, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.36);
-  }
-
-  // YIN fundamental frequency estimator (rock-solid for low guitar strings)
+  // YIN fundamental frequency estimator with sub-sample parabolic refinement
   function detectPitchYIN(buf, sampleRate) {
     const n = buf.length;
     let rms = 0;
     for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / n);
-    if (rms < 0.012) return -1;
+    if (rms < 0.01) return -1;
 
     const half = Math.floor(n / 2);
-    const minLag = Math.floor(sampleRate / 460); // ~460 Hz max
-    const maxLag = Math.min(half - 1, Math.floor(sampleRate / 62)); // ~62 Hz min
+    const minLag = Math.floor(sampleRate / 460);
+    const maxLag = Math.min(half - 1, Math.floor(sampleRate / 62));
 
     const diff = new Float32Array(maxLag + 1);
     for (let tau = minLag; tau <= maxLag; tau++) {
@@ -164,7 +104,6 @@
       diff[tau] = sum;
     }
 
-    // Cumulative mean normalized difference
     const cmnd = new Float32Array(maxLag + 1);
     cmnd[0] = 1;
     let running = 0;
@@ -173,7 +112,7 @@
       cmnd[tau] = running > 0 ? (diff[tau] * tau) / running : 1;
     }
 
-    const threshold = 0.16;
+    const threshold = 0.14;
     let bestTau = -1;
     for (let tau = minLag; tau < maxLag; tau++) {
       if (cmnd[tau] < threshold) {
@@ -186,7 +125,7 @@
     }
 
     if (bestTau === -1) {
-      let minVal = 0.28;
+      let minVal = 0.24;
       for (let tau = minLag; tau < maxLag; tau++) {
         if (cmnd[tau] < minVal) {
           minVal = cmnd[tau];
@@ -197,7 +136,6 @@
 
     if (bestTau <= minLag || bestTau >= maxLag) return -1;
 
-    // Parabolic interpolation for sub-sample precision
     const y0 = cmnd[bestTau - 1];
     const y1 = cmnd[bestTau];
     const y2 = cmnd[bestTau + 1];
@@ -206,6 +144,12 @@
     const refinedTau = bestTau + Math.max(-0.5, Math.min(0.5, shift));
 
     return sampleRate / refinedTau;
+  }
+
+  function median(arr) {
+    const sorted = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
   }
 
   function findTargetString(freq) {
@@ -269,24 +213,29 @@
 
   function loop() {
     if (!isListening || !analyser) return;
+    const ctx = synth.ensure();
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
-    const freq = detectPitchYIN(buf, audioCtx.sampleRate);
+    const rawFreq = detectPitchYIN(buf, ctx.sampleRate);
 
-    if (freq > 60 && freq < 460) {
+    if (rawFreq > 62 && rawFreq < 450) {
+      freqHistory.push(rawFreq);
+      if (freqHistory.length > 5) freqHistory.shift();
+      const freq = median(freqHistory);
+
       const target = findTargetString(freq);
       activeString = target.str;
       const rawCents = 1200 * Math.log2(freq / target.freq);
       const clamped = Math.max(-50, Math.min(50, rawCents));
-      smoothedCents = smoothedCents * 0.65 + clamped * 0.35;
+      smoothedCents = smoothedCents * 0.6 + clamped * 0.4;
 
       const pct = 50 + (smoothedCents / 50) * 44;
       elNeedle.style.left = `${pct}%`;
       elNoteDisplay.textContent = target.note;
-      elFreqDisplay.textContent = `${freq.toFixed(1)} Hz / 目标 ${target.freq.toFixed(1)} Hz`;
+      elFreqDisplay.textContent = `${freq.toFixed(1)} Hz / 目标 ${target.freq.toFixed(2)} Hz`;
       elCentsDisplay.textContent = `${smoothedCents >= 0 ? '+' : ''}${Math.round(smoothedCents)} ¢`;
 
-      if (Math.abs(smoothedCents) <= 4.5) {
+      if (Math.abs(smoothedCents) <= 4.0) {
         inTuneFrames++;
         elMeterCard.classList.add('in-tune');
         elNeedle.className = 'gauge-needle active-ok';
@@ -297,10 +246,10 @@
           tunedStrings.add(target.str);
           if (chimePlayedFor !== target.str) {
             chimePlayedFor = target.str;
-            playChime();
+            synth.chime();
           }
         }
-      } else if (smoothedCents < -4.5) {
+      } else if (smoothedCents < -4.0) {
         inTuneFrames = 0;
         chimePlayedFor = null;
         elMeterCard.classList.remove('in-tune');
@@ -319,6 +268,7 @@
       }
       renderPegs();
     } else {
+      if (freqHistory.length) freqHistory.shift();
       inTuneFrames = Math.max(0, inTuneFrames - 1);
     }
 
@@ -327,7 +277,7 @@
 
   async function startMic() {
     try {
-      const ctx = ensureAudioCtx();
+      const ctx = synth.ensure();
       micStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
@@ -336,10 +286,22 @@
         },
       });
       const src = ctx.createMediaStreamSource(micStream);
+
+      // Bandpass pre-filter (65 Hz - 880 Hz) removes room rumble & upper harmonic confusion
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 65;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 880;
+
       analyser = ctx.createAnalyser();
       analyser.fftSize = 4096;
-      src.connect(analyser);
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(analyser);
 
+      freqHistory = [];
       isListening = true;
       elMicBtn.classList.add('listening');
       elMicText.textContent = '停止调音';
@@ -362,11 +324,11 @@
     elMicBtn.classList.remove('listening');
     elMicText.textContent = '开始调音';
     activeString = null;
+    freqHistory = [];
     renderPegs();
     updateMeterIdle();
   }
 
-  // Events
   elMicBtn.addEventListener('click', () => {
     if (isListening) stopMic();
     else startMic();
@@ -375,6 +337,7 @@
   elAutoBtn.addEventListener('click', () => {
     autoMode = true;
     lockedString = null;
+    freqHistory = [];
     elAutoBtn.classList.add('active');
     elManualBtn.classList.remove('active');
     elTuneTip.textContent = '自动模式：拨动任意琴弦，系统自动识别对应弦号';
@@ -385,6 +348,7 @@
   elManualBtn.addEventListener('click', () => {
     autoMode = false;
     if (!lockedString) lockedString = 6;
+    freqHistory = [];
     elManualBtn.classList.add('active');
     elAutoBtn.classList.remove('active');
     const s = getStringObj(lockedString);
@@ -397,6 +361,7 @@
     currentPresetKey = elPreset.value;
     tunedStrings.clear();
     activeString = null;
+    freqHistory = [];
     renderPegs();
     updateMeterIdle();
   });
@@ -406,7 +371,8 @@
       const strNum = Number(btn.dataset.string);
       const s = getStringObj(strNum);
       if (!s) return;
-      playGuitarTone(s.freq);
+      // Play dead-on 0.00-cent wooden acoustic guitar reference tone
+      synth.pluck(s.freq, null, { velocity: 0.72, duration: 2.8, brightness: 0.45 });
       autoMode = false;
       lockedString = strNum;
       activeString = strNum;
@@ -414,7 +380,7 @@
       elAutoBtn.classList.remove('active');
       elNoteDisplay.textContent = s.note;
       elFreqDisplay.textContent = `${s.str} 弦标准音 · ${s.freq.toFixed(2)} Hz`;
-      elTuneTip.textContent = `正在播放 ${s.str} 弦 (${s.note}) 标准音，已锁定该弦`;
+      elTuneTip.textContent = `正在播放 ${s.str} 弦 (${s.note}) 木吉他标准音，已锁定该弦`;
       renderPegs();
     });
   });
